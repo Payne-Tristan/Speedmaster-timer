@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Speedmaster Chronograph</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Inter:wght@300;400;500&family=Cormorant+Garamond:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --dial-black: #0a0a0a;
+      --dial-matte: #0c0c0c;
+      --subdial-bg: #0e0e0e;
+      --marker-silver: #b8b8b8;
+      --hand-silver: #e0e0e0;
+      --accent-orange: #e85d04;
+      --text-dim: #787878;
+      --glass: rgba(255, 255, 255, 0.02);
+      --bezel: #111;
+      --index-bg: #b8b8b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: 
+        radial-gradient(ellipse 120% 80% at 50% 20%, #2a2520 0%, transparent 50%),
+        radial-gradient(ellipse 100% 100% at 50% 50%, #1a1612 0%, #0c0a08 100%);
+      font-family: 'Inter', sans-serif;
+      color: var(--marker-silver);
+    }
+
+    .watch-container {
+      position: relative;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Case and bezel */
+    .case {
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+      box-shadow: 
+        inset 0 0 0 2px rgba(255,255,255,0.06),
+        0 0 0 12px var(--bezel),
+        0 0 0 14px #333,
+        0 20px 60px rgba(0,0,0,0.6),
+        0 0 80px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .bezel {
+      width: 308px;
+      height: 308px;
+      border-radius: 50%;
+      background: var(--dial-black);
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.5);
+    }
+
+    /* Tachymeter scale */
+    .tachymeter {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      top: 0;
+      left: 0;
+    }
+
+    .tachymeter scale {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 1px solid transparent;
+    }
+
+    .tachymeter-mark {
+      position: absolute;
+      font-size: 5px;
+      font-weight: 600;
+      color: var(--marker-silver);
+      transform-origin: 154px 154px;
+      left: 154px;
+      top: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    /* Main dial - matte black like Moonwatch */
+    .dial {
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: var(--dial-black);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02);
+    }
+
+    /* Hour indices - baton at 12/3/6/9, dots elsewhere (Moonwatch applied indices) */
+    .markers {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .marker {
+      position: absolute;
+      left: 50%;
+      top: 14px;
+      transform-origin: 0 126px;
+      background: var(--index-bg);
+    }
+
+    .marker.dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      margin-left: -2px;
+      transform-origin: 2px 126px;
+    }
+
+    .marker.baton {
+      width: 2px;
+      height: 10px;
+      margin-left: -1px;
+      transform-origin: 1px 126px;
+    }
+
+    .marker.baton-12 {
+      width: 4px;
+      height: 12px;
+      margin-left: -2px;
+      transform-origin: 2px 126px;
+    }
+
+    .minute-track {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .minute-track .tick {
+      position: absolute;
+      width: 1px;
+      height: 4px;
+      background: rgba(255,255,255,0.15);
+      left: 50%;
+      top: 16px;
+      margin-left: -0.5px;
+      transform-origin: 0.5px 124px;
+    }
+
+    /* Sub-dials: 3 o'clock = 30 min, 6 = 12 hr, 9 = small seconds (Moonwatch layout) */
+    .subdial {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--subdial-bg);
+      border: 1px solid rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.5);
+    }
+
+    .subdial::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+    }
+
+    .subdial.thirty-min {
+      width: 68px;
+      height: 68px;
+      top: 50%;
+      right: 46px;
+      transform: translateY(-50%);
+    }
+
+    .subdial.twelve-hr {
+      width: 68px;
+      height: 68px;
+      bottom: 46px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .subdial.small-sec {
+      width: 68px;
+      height: 68px;
+      top: 50%;
+      left: 46px;
+      transform: translateY(-50%);
+    }
+
+    .subdial-value {
+      display: none;
+    }
+
+    /* Sub-dial hands */
+    .subdial-hands {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .subdial-hand {
+      position: absolute;
+      background: var(--hand-silver);
+      transform-origin: 50% 100%;
+      left: 50%;
+      bottom: 50%;
+      margin-left: -0.5px;
+      width: 1px;
+      border-radius: 1px;
+    }
+
+    .subdial.small-sec .subdial-hand { height: 22px; }
+    .subdial.thirty-min .subdial-hand { height: 20px; }
+    .subdial.twelve-hr .subdial-hand { height: 20px; }
+
+    /* Central chronograph hands layer */
+    .hands {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .chrono-hand {
+      position: absolute;
+      left: 139px;
+      top: 20px;
+      width: 2px;
+      height: 120px;
+      background: linear-gradient(to top, var(--hand-silver) 0%, var(--hand-silver) 85%, var(--accent-orange) 85%);
+      border-radius: 1px;
+      transform-origin: 1px 120px;
+      box-shadow: 0 0 1px rgba(0,0,0,0.3);
+    }
+
+    /* Timer readout - off the clock face, below the watch */
+    .timer-readout {
+      margin-top: 1.5rem;
+      text-align: center;
+    }
+
+    .chrono-time {
+      font-family: 'Orbitron', monospace;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--hand-silver);
+      letter-spacing: 4px;
+      text-shadow: 0 0 20px rgba(255,255,255,0.1);
+    }
+
+    .chrono-time .dot {
+      color: var(--accent-orange);
+      animation: blink 1s step-end infinite;
+    }
+
+    .chrono-time.running .dot {
+      animation: none;
+      color: var(--accent-orange);
+    }
+
+    @keyframes blink {
+      50% { opacity: 0.3; }
+    }
+
+    .chrono-label {
+      font-size: 8px;
+      letter-spacing: 3px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* Branding - Moonwatch style */
+    .omega-symbol {
+      position: absolute;
+      top: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 18px;
+      color: var(--marker-silver);
+      font-weight: 300;
+      line-height: 1;
+    }
+
+    .brand {
+      position: absolute;
+      top: 108px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      letter-spacing: 5px;
+      color: var(--marker-silver);
+      font-weight: 400;
+    }
+
+    .speedmaster {
+      position: absolute;
+      top: 122px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 14px;
+      font-style: italic;
+      font-weight: 500;
+      letter-spacing: 1px;
+      color: var(--marker-silver);
+    }
+
+    .professional {
+      position: absolute;
+      bottom: 128px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 7px;
+      letter-spacing: 3px;
+      color: var(--text-dim);
+    }
+
+    .swiss-made {
+      position: absolute;
+      bottom: 98px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 6px;
+      letter-spacing: 2px;
+      color: var(--text-dim);
+    }
+
+    /* Pushers */
+    .pusher {
+      position: absolute;
+      width: 24px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #252525 0%, #1a1a1a 50%, #252525 100%);
+      border: 1px solid #333;
+      box-shadow: 
+        inset 0 1px 0 rgba(255,255,255,0.05),
+        0 4px 12px rgba(0,0,0,0.4);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s, box-shadow 0.1s;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .pusher:hover {
+      transform: translateY(-50%) scale(1.05);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.5);
+    }
+
+    .pusher:active {
+      transform: translateY(-50%) scale(0.98);
+    }
+
+    .pusher.start-stop {
+      left: -8px;
+    }
+
+    .pusher.reset {
+      right: -8px;
+    }
+
+    .pusher-label {
+      font-size: 6px;
+      color: var(--text-dim);
+      writing-mode: vertical-rl;
+      letter-spacing: 1px;
+    }
+
+    .pusher.start-stop .pusher-label { transform: rotate(180deg); }
+    .pusher.reset .pusher-label { transform: rotate(180deg); }
+
+    /* Crown */
+    .crown {
+      position: absolute;
+      width: 16px;
+      height: 28px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #2a2a2a 0%, #1f1f1f 100%);
+      border: 1px solid #333;
+      top: 50%;
+      right: -28px;
+      transform: translateY(-50%);
+      box-shadow: 2px 0 8px rgba(0,0,0,0.4);
+    }
+
+    /* Lap display */
+    .laps {
+      margin-top: 1rem;
+      width: 280px;
+      max-width: 90vw;
+      max-height: 100px;
+      overflow-y: auto;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .laps-title {
+      font-size: 8px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      color: var(--marker-silver);
+    }
+
+    .lap-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 0;
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="watch-container">
+    <div class="case">
+      <button class="pusher start-stop" id="startStop" aria-label="Start / Stop">
+        <span class="pusher-label">Start Stop</span>
+      </button>
+      <button class="pusher reset" id="reset" aria-label="Reset">
+        <span class="pusher-label">Reset</span>
+      </button>
+      <div class="crown"></div>
+
+      <div class="bezel">
+        <div class="tachymeter" id="tachymeter"></div>
+        <div class="dial">
+          <div class="omega-symbol">Ω</div>
+          <div class="brand">OMEGA</div>
+          <div class="speedmaster">Speedmaster</div>
+          <div class="professional">PROFESSIONAL</div>
+          <div class="swiss-made">SWISS MADE</div>
+
+          <div class="markers" id="markers"></div>
+          <div class="minute-track" id="minuteTrack"></div>
+
+          <div class="hands">
+            <div class="chrono-hand" id="chronoHand"></div>
+          </div>
+
+          <div class="subdial small-sec">
+            <span class="subdial-value" id="smallSeconds">0</span>
+            <div class="subdial-hands">
+              <div class="subdial-hand" id="smallSecHand"></div>
+            </div>
+          </div>
+          <div class="subdial thirty-min">
+            <span class="subdial-value" id="chronoMinutes">00</span>
+            <div class="subdial-hands">
+              <div class="subdial-hand" id="thirtyMinHand"></div>
+            </div>
+          </div>
+          <div class="subdial twelve-hr">
+            <span class="subdial-value" id="chronoHours">00</span>
+            <div class="subdial-hands">
+              <div class="subdial-hand" id="twelveHrHand"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="timer-readout">
+      <div class="chrono-time" id="mainDisplay">00<span class="dot">.</span>00</div>
+      <div class="chrono-label">Elapsed time</div>
+    </div>
+    <div class="laps">
+      <div class="laps-title">Lap times</div>
+      <div id="lapList"></div>
+    </div>
+  </div>
+
+  <script>
+    /* Tachymeter scale 500 to 60 (Moonwatch bezel) - from ~10 to ~2 o'clock */
+    const tachymeterValues = [500, 400, 350, 300, 250, 240, 220, 200, 180, 170, 160, 150, 140, 135, 130, 125, 120, 110, 100, 90, 80, 70, 60];
+    const markerContainer = document.getElementById('markers');
+    const tachContainer = document.getElementById('tachymeter');
+
+    /* Moonwatch indices: baton at 12 (double), batons at 3/6/9, dots at other hours */
+    const hourPositions = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+    hourPositions.forEach((hour) => {
+      const angle = (hour * 30) - 90;
+      const marker = document.createElement('div');
+      if (hour === 12) marker.className = 'marker baton-12';
+      else if (hour === 3 || hour === 6 || hour === 9) marker.className = 'marker baton';
+      else marker.className = 'marker dot';
+      marker.style.transform = `rotate(${angle}deg)`;
+      markerContainer.appendChild(marker);
+    });
+
+    const minuteTrack = document.getElementById('minuteTrack');
+    for (let i = 0; i < 60; i++) {
+      if (i % 5 === 0) continue;
+      const angle = (i * 6) - 90;
+      const tick = document.createElement('div');
+      tick.className = 'tick';
+      tick.style.transform = `rotate(${angle}deg)`;
+      minuteTrack.appendChild(tick);
+    }
+
+    const tachStartAngle = 130;
+    const tachEndAngle = 230;
+    tachymeterValues.forEach((val, i) => {
+      const t = i / (tachymeterValues.length - 1);
+      const angle = tachStartAngle + t * (tachEndAngle - tachStartAngle);
+      const el = document.createElement('div');
+      el.className = 'tachymeter-mark';
+      el.style.transform = `rotate(${angle}deg)`;
+      el.textContent = val;
+      tachContainer.appendChild(el);
+    });
+
+    let startTime = null;
+    let elapsed = 0;
+    let running = false;
+    let animationId = null;
+    let laps = [];
+
+    const mainDisplay = document.getElementById('mainDisplay');
+    const chronoMinutes = document.getElementById('chronoMinutes');
+    const chronoHours = document.getElementById('chronoHours');
+    const smallSecondsEl = document.getElementById('smallSeconds');
+    const lapList = document.getElementById('lapList');
+    const chronoHand = document.getElementById('chronoHand');
+    const smallSecHand = document.getElementById('smallSecHand');
+    const thirtyMinHand = document.getElementById('thirtyMinHand');
+    const twelveHrHand = document.getElementById('twelveHrHand');
+
+    function formatTime(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      const centis = Math.floor((ms % 1000) / 10);
+      return { hours, minutes, seconds, centis, totalSeconds };
+    }
+
+    function updateDisplay() {
+      const t = formatTime(elapsed);
+      mainDisplay.innerHTML = 
+        `${String(t.minutes).padStart(2, '0')}:${String(t.seconds).padStart(2, '0')}<span class="dot">.</span>${String(t.centis).padStart(2, '0')}`;
+      chronoMinutes.textContent = String(t.minutes).padStart(2, '0');
+      const hr12 = t.hours % 12 || 12;
+      chronoHours.textContent = String(hr12).padStart(2, '0');
+      smallSecondsEl.textContent = running ? String(t.seconds % 60) : '0';
+      mainDisplay.classList.toggle('running', running);
+
+      const secDecimal = t.seconds + t.centis / 100;
+      chronoHand.style.transform = `rotate(${-90 + secDecimal * 6}deg)`;
+      smallSecHand.style.transform = `rotate(${-90 + (t.seconds % 60) * 6}deg)`;
+      thirtyMinHand.style.transform = `rotate(${-90 + (t.minutes % 30) * 12}deg)`;
+      twelveHrHand.style.transform = `rotate(${-90 + (t.hours % 12) * 30}deg)`;
+    }
+
+    function tick() {
+      if (!running) return;
+      elapsed = Date.now() - startTime;
+      updateDisplay();
+      animationId = requestAnimationFrame(tick);
+    }
+
+    document.getElementById('startStop').addEventListener('click', () => {
+      if (running) {
+        running = false;
+        if (animationId) cancelAnimationFrame(animationId);
+        laps.push(elapsed);
+        const t = formatTime(elapsed);
+        const lapEl = document.createElement('div');
+        lapEl.className = 'lap-item';
+        lapEl.textContent = `Lap ${laps.length}: ${String(t.minutes).padStart(2, '0')}:${String(t.seconds).padStart(2, '0')}.${String(t.centis).padStart(2, '0')}`;
+        lapList.appendChild(lapEl);
+      } else {
+        startTime = Date.now() - elapsed;
+        running = true;
+        tick();
+      }
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      running = false;
+      if (animationId) cancelAnimationFrame(animationId);
+      elapsed = 0;
+      laps = [];
+      lapList.innerHTML = '';
+      updateDisplay();
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>
