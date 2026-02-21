@@ -1,0 +1,41 @@
+/* Sidecar - button press tracking panel */
+
+.app-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2rem;
+  padding: 2rem;
+}
+
+.sidecar {
+  min-width: 140px;
+  padding: 1rem 1.25rem;
+  background: rgba(20, 20, 20, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  font-size: 11px;
+  color: #9a9a9a;
+}
+
+.sidecar-title {
+  font-size: 8px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #e8e8e8;
+  margin-bottom: 0.75rem;
+}
+
+.sidecar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-family: 'Orbitron', monospace;
+}
+
+.sidecar-row span:last-child {
+  color: #f0f0f0;
+  font-weight: 600;
+}
